@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101936" />
+  <title>FlashLearn — Interactive Flashcards</title>
+  <link rel="stylesheet" href="style.css?v=2.2" />
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="authView" class="auth-shell">
+    <section class="auth-hero">
+      <div class="brand"><span class="brand-mark">✦</span> FlashLearn</div>
+      <div class="hero-copy">
+        <span class="eyebrow">LEARN · PRACTICE · GROW</span>
+        <h1>Turn your learning<br>into <span>progress.</span></h1>
+        <p>Create flashcards, build better study habits, and see how far you've come — one card at a time.</p>
+        <div class="hero-points"><span>✓ Create your own decks</span><span>✓ Track study progress</span><span>✓ Learn at your pace</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="art-card card-back">✦</div><div class="art-card card-mid">Aa</div><div class="art-card card-front"><span>?</span><small>What will you learn today?</small></div></div>
+      <p class="hero-foot">A little progress every day adds up.</p>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-top">
+        <div class="auth-brand-badge">
+          <span class="auth-brand-mark">✦</span>
+          <div class="auth-brand-text">
+            <strong>FlashLearn</strong>
+            <span class="auth-brand-tagline">Your personal study space</span>
+          </div>
+        </div>
+        <button class="theme-toggle-btn" id="authThemeToggle" type="button" aria-label="Toggle dark/light theme" title="Toggle Light/Dark Theme">
+          <span class="theme-icon">🌙</span> <span class="theme-text">Dark</span>
+        </button>
+      </div>
+      <div class="auth-card">
+        <div class="auth-card-top-eyebrow"><span class="eyebrow">YOUR PERSONAL STUDY SPACE</span></div>
+        <div class="auth-tabs"><button class="tab active" data-auth="login">Log in</button><button class="tab" data-auth="register">Create account</button></div>
+        <form id="loginForm" class="auth-form">
+          <h2>Welcome back</h2><p class="muted">Pick up where your learning left off.</p>
+          <label>Email address<input id="loginEmail" type="email" placeholder="you@example.com" required autocomplete="email"></label>
+          <label>Password<input id="loginPassword" type="password" placeholder="Enter your password" required autocomplete="current-password"></label>
+          <button class="btn primary full" type="submit">Log in <span>→</span></button>
+          <button class="text-link" type="button" id="forgotPasswordBtn">Forgot password?</button>
+          <div class="auth-divider"><span>OR</span></div>
+          <button class="btn google-btn full" type="button" id="googleLoginBtn"><b class="google-g">G</b> Continue with Google</button>
+          <p class="form-note">🔒 Secure authentication powered by Firebase Auth & Web Crypto PBKDF2</p>
+        </form>
+        <form id="registerForm" class="auth-form hidden">
+          <h2>Create your account</h2><p class="muted">Start your next learning streak.</p>
+          <label>Your name<input id="registerName" type="text" placeholder="e.g. Alex Morgan" required minlength="2" autocomplete="name"></label>
+          <label>Email address<input id="registerEmail" type="email" placeholder="you@example.com" required autocomplete="email"></label>
+          <label>Password<input id="registerPassword" type="password" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password"></label>
+          <button class="btn primary full" type="submit">Create account <span>→</span></button>
+          <div class="auth-divider"><span>OR</span></div>
+          <button class="btn google-btn full" type="button" id="googleRegisterBtn"><b class="google-g">G</b> Continue with Google</button>
+          <p class="form-note">🔒 Zero plaintext storage. Passwords salted & hashed with PBKDF2-SHA256.</p>
+        </form>
+      </div>
+      <section class="team-card" aria-label="Project team members"><h3>Project Team Members</h3><div class="team-member"><b>Samudranil Bose</b><span>ID: 12615521</span></div><div class="team-member"><b>Jaya Priya</b><span>ID: 12616330</span></div><div class="team-member"><b>Akshit Rana</b><span>ID: 12614464</span></div></section>
+      <p class="auth-disclaimer">Zero Plaintext Storage · Passwords protected by PBKDF2-SHA256 & Firebase Auth</p>
+    </section>
+  </div>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand side-brand" href="#" data-page="dashboard"><span class="brand-mark">✦</span> FlashLearn</a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-page="dashboard"><span>⌂</span> Overview</button>
+        <button class="nav-item" data-page="decks"><span>▤</span> My flashcards</button>
+        <button class="nav-item" data-page="browse"><span>⌕</span> Explore decks</button>
+        <button class="nav-item" data-page="progress"><span>▥</span> My progress</button>
+        <button class="nav-item" data-page="quiz"><span>✓</span> Quiz mode</button>
+        <button class="nav-item" data-page="review"><span>↻</span> Smart revision</button>
+        <button class="nav-item" data-page="feedback"><span>☷</span> Feedback <i id="feedbackCount" class="nav-count hidden">0</i></button>
+        <button class="nav-item" data-page="notifications"><span>♧</span> Notifications <i id="notificationCount" class="nav-count hidden">0</i></button>
+      </nav>
+      <div class="side-label admin-label">MANAGEMENT</div>
+      <nav class="nav-list">
+        <button class="nav-item hidden" data-page="admin" id="adminNav"><span>⚙</span> Admin panel</button>
+        <button class="nav-item" type="button" id="unlockAdminNavBtn"><span>🔒</span> Unlock Admin</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="mini-profile" data-page="profile" style="cursor:pointer" title="View profile"><div class="avatar" id="sideAvatar">FL</div><div class="profile-meta"><b id="sideName">Learner</b><small id="sideRole">Student account</small></div><button class="icon-btn" id="logoutBtn" title="Log out" aria-label="Log out">↪</button></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+        <div class="breadcrumb"><span>Workspace</span><b id="pageCrumb">Overview</b></div>
+        <div class="top-actions">
+          <label class="global-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="Search flashcard decks…"></label>
+          <button class="theme-toggle-btn icon-only" id="appThemeToggle" type="button" aria-label="Toggle dark/light theme" title="Toggle Light/Dark Theme">
+            <span class="theme-icon">🌙</span>
+            <span class="theme-text">Dark</span>
+          </button>
+          <button class="icon-btn" data-page="notifications" aria-label="Notifications" title="Notifications">♧<i class="tiny-dot hidden" id="topDot"></i></button>
+          <button class="avatar top-avatar" id="profileShortcut" title="Profile">FL</button>
+        </div>
+      </header>
+      <div id="pageContent" class="page-content"></div>
+      <footer class="footer">FlashLearn <span>·</span> Learn something new every day.</footer>
+    </main>
+  </div>
+
+  <dialog id="deckDialog" class="modal">
+    <form id="deckForm" method="dialog">
+      <div class="modal-heading"><div><span class="eyebrow">YOUR CONTENT</span><h2 id="deckModalTitle">Create a deck</h2></div><button type="button" class="icon-btn" id="closeDeckModal" aria-label="Close">×</button></div>
+      <input type="hidden" id="deckId">
+      <label>Deck title<input id="deckTitle" required maxlength="60" placeholder="e.g. HTML fundamentals"></label>
+      <label>Description<textarea id="deckDescription" rows="2" maxlength="180" placeholder="What will you learn in this deck?"></textarea></label>
+      <div class="two-col"><label>Category<select id="deckCategory"><option>HTML</option><option>CSS</option><option>JavaScript</option><option>Python</option><option>Design Thinking</option><option>Environmental</option><option>Physics</option><option>Electrical</option><option>English</option><option>Science</option><option>General Knowledge</option><option>Mathematics</option><option>Other</option></select></label><label>Visibility<select id="deckVisibility"><option value="public">Public / discoverable</option><option value="private">Private / only me</option></select></label></div>
+      <div class="modal-actions"><button type="button" class="btn secondary" id="cancelDeck">Cancel</button><button class="btn primary" type="submit">Save deck</button></div>
+    </form>
+  </dialog>
+  <dialog id="cardDialog" class="modal">
+    <form id="cardForm" method="dialog">
+      <div class="modal-heading"><div><span class="eyebrow">BUILD YOUR DECK</span><h2 id="cardModalTitle">Add a flashcard</h2></div><button type="button" class="icon-btn" id="closeCardModal" aria-label="Close">×</button></div>
+      <input type="hidden" id="cardDeckId"><input type="hidden" id="cardId">
+      <label>Question / front<textarea id="cardQuestion" rows="3" required maxlength="300" placeholder="Write a question or prompt…"></textarea></label>
+      <label>Answer / back<textarea id="cardAnswer" rows="3" required maxlength="600" placeholder="Write a clear answer…"></textarea></label>
+      <label>Difficulty level<select id="cardDifficulty"><option value="easy">🟢 Easy</option><option value="moderate" selected>🟡 Moderate</option><option value="hard">🔴 Hard</option></select></label>
+      <div class="modal-actions"><button type="button" class="btn secondary" id="cancelCard">Cancel</button><button class="btn primary" type="submit">Save flashcard</button></div>
+    </form>
+  </dialog>
+  <dialog id="forgotPasswordDialog" class="modal">
+    <form id="forgotPasswordForm" method="dialog">
+      <div class="modal-heading"><div><span class="eyebrow">ACCOUNT RECOVERY</span><h2>Reset password</h2></div><button type="button" class="icon-btn" id="closeForgotPassword">×</button></div>
+      <p class="muted">Demo mode: enter your registered email and choose a new password. A real website should verify identity through an emailed reset link.</p>
+      <label>Registered email<input id="resetEmail" type="email" required placeholder="you@example.com"></label>
+      <label>New password<input id="resetNewPassword" type="password" required minlength="6" autocomplete="new-password"></label>
+      <label>Confirm new password<input id="resetConfirmPassword" type="password" required minlength="6" autocomplete="new-password"></label>
+      <div class="modal-actions"><button type="button" class="btn secondary" id="cancelForgotPassword">Cancel</button><button class="btn primary" type="submit">Reset password</button></div>
+    </form>
+  </dialog>
+  <dialog id="changePasswordDialog" class="modal">
+    <form id="changePasswordForm" method="dialog">
+      <div class="modal-heading"><div><span class="eyebrow">ACCOUNT SECURITY</span><h2>Change password</h2></div><button type="button" class="icon-btn" id="closeChangePassword">×</button></div>
+      <label>Current password<input id="currentPassword" type="password" required autocomplete="current-password"></label>
+      <label>New password<input id="newPassword" type="password" required minlength="6" autocomplete="new-password"></label>
+      <label>Confirm new password<input id="confirmNewPassword" type="password" required minlength="6" autocomplete="new-password"></label>
+      <div class="modal-actions"><button type="button" class="btn secondary" id="cancelChangePassword">Cancel</button><button class="btn primary" type="submit">Update password</button></div>
+    </form>
+  </dialog>
+  <dialog id="profileDialog" class="modal">
+    <form id="profileForm" method="dialog">
+      <div class="modal-heading"><div><span class="eyebrow">YOUR ACCOUNT</span><h2>Edit profile</h2></div><button type="button" class="icon-btn" id="closeProfileModal">×</button></div>
+      <label>Display name<input id="profileName" required minlength="2" maxlength="50"></label>
+      <label>Short bio<textarea id="profileBio" rows="3" maxlength="180" placeholder="What are you learning right now?"></textarea></label>
+      <div class="modal-actions"><button type="button" class="btn secondary" id="cancelProfile">Cancel</button><button class="btn primary" type="submit">Save profile</button></div>
+    </form>
+  </dialog>
+  <dialog id="adminElevateDialog" class="modal">
+    <form id="adminElevateForm" method="dialog">
+      <div class="modal-heading"><div><span class="eyebrow">ADMIN SECURITY</span><h2>Unlock Admin Access</h2></div><button type="button" class="icon-btn" id="closeAdminElevate" aria-label="Close">×</button></div>
+      <p class="muted">Enter the master Admin Security Key to verify administrative privileges. This session is cryptographically signed to prevent client-side privilege escalation.</p>
+      <label>Admin Security Key<input id="adminSecurityKeyInput" type="password" required placeholder="Enter admin security key" autocomplete="off"></label>
+      <div class="modal-actions"><button type="button" class="btn secondary" id="cancelAdminElevate">Cancel</button><button class="btn primary" type="submit">Verify & Unlock Admin</button></div>
+    </form>
+  </dialog>
+  <dialog id="changeAdminKeyDialog" class="modal">
+    <form id="changeAdminKeyForm" method="dialog">
+      <div class="modal-heading"><div><span class="eyebrow">ADMIN SECURITY</span><h2>Change Admin Security Key</h2></div><button type="button" class="icon-btn" id="closeChangeAdminKey" aria-label="Close">×</button></div>
+      <p class="muted">Update the master security passkey used to authorize administrative sessions across the platform.</p>
+      <label>Current Admin Key<input id="currentAdminKey" type="password" required placeholder="Current security key" autocomplete="off"></label>
+      <label>New Admin Key<input id="newAdminKey" type="password" required minlength="8" placeholder="At least 8 characters" autocomplete="off"></label>
+      <label>Confirm New Admin Key<input id="confirmAdminKey" type="password" required minlength="8" placeholder="Repeat new security key" autocomplete="off"></label>
+      <div class="modal-actions"><button type="button" class="btn secondary" id="cancelChangeAdminKey">Cancel</button><button class="btn primary" type="submit">Update Key</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="script.js?v=2.2"></script>
+</body>
+</html>
